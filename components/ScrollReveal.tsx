@@ -2,11 +2,31 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
+type ObserverCallback = (isIntersecting: boolean) => void;
+
+const callbacks = new Map<Element, ObserverCallback>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function getSharedObserver(): IntersectionObserver {
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const cb = callbacks.get(entry.target);
+          if (cb) cb(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -20px 0px" },
+    );
+  }
+  return sharedObserver;
+}
+
 interface ScrollRevealProps {
   children: React.ReactNode;
   animation?: "fade-up" | "fade-left" | "fade-right" | "zoom-in";
   delay?: number;
-  className?: string; // NOVO: Permite passar classes do Tailwind (ex: w-full, h-full)
+  className?: string;
 }
 
 export default function ScrollReveal({
@@ -19,25 +39,26 @@ export default function ScrollReveal({
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        } else {
-          setIsVisible(false);
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -50px 0px" },
-    );
+    const el = ref.current;
+    if (!el) return;
 
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
+    const observer = getSharedObserver();
+    callbacks.set(el, setIsVisible);
+    observer.observe(el);
+
+    return () => {
+      observer.unobserve(el);
+      callbacks.delete(el);
+      if (callbacks.size === 0 && sharedObserver) {
+        sharedObserver.disconnect();
+        sharedObserver = null;
+      }
+    };
   }, []);
 
   return (
     <div
       ref={ref}
-      // NOVO: A classe extra é injetada aqui
       className={`reveal-${animation} ${isVisible ? "reveal-active" : ""} ${className}`}
       style={{ transitionDelay: isVisible ? `${delay}ms` : "0ms" }}
     >

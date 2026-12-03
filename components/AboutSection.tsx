@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
 
 export default function AboutSection() {
@@ -45,7 +46,14 @@ export default function AboutSection() {
         <div className="about-image-box">
           <ScrollReveal animation="fade-left" delay={200}>
             <div className="about-image-wrapper">
-              <img src="/img/about.png" alt="Robô Garçom One Stand" />
+              <Image
+                src="/img/about.webp"
+                alt="Robô Garçom One Stand"
+                width={760}
+                height={1005}
+                sizes="(max-width: 1024px) 100vw, 380px"
+                loading="lazy"
+              />
             </div>
           </ScrollReveal>
         </div>

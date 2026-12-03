@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type Banner = {
@@ -11,12 +12,12 @@ type Banner = {
 };
 
 const banners: Banner[] = [
-  { id: 1, image: "/img/banner-1.png", alt: "Destaque 1" },
-  { id: 2, image: "/img/banner-2.png", alt: "Destaque 2" },
-  { id: 3, image: "/img/banner-3.png", alt: "Destaque 3" },
-  { id: 4, image: "/img/banner-4.png", alt: "Destaque 4" },
-  { id: 5, image: "/img/banner-5.png", alt: "Destaque 5" },
-  { id: 6, image: "/img/banner-6.png", alt: "Destaque 6" },
+  { id: 1, image: "/img/banner-1.webp", alt: "Destaque 1" },
+  { id: 2, image: "/img/banner-2.webp", alt: "Destaque 2" },
+  { id: 3, image: "/img/banner-3.webp", alt: "Destaque 3" },
+  { id: 4, image: "/img/banner-4.webp", alt: "Destaque 4" },
+  { id: 5, image: "/img/banner-5.webp", alt: "Destaque 5" },
+  { id: 6, image: "/img/banner-6.webp", alt: "Destaque 6" },
 ];
 
 const extendedBanners: Banner[] = [
@@ -35,7 +36,8 @@ const LAST_REAL_INDEX = banners.length + 2;
 export default function BannerCarousel() {
   const [currentIndex, setCurrentIndex] = useState(FIRST_REAL_INDEX);
   const [isHovered, setIsHovered] = useState(false);
-  const [withTransition, setWithTransition] = useState(true);
+  const [isFocused, setIsFocused] = useState(false);
+  const [withTransition, setWithTransition] = useState(false);
   const [slideWidthPx, setSlideWidthPx] = useState(0);
 
   // Estados para detectar o "Swipe" (deslizar o dedo no telemóvel)
@@ -71,10 +73,10 @@ export default function BannerCarousel() {
   };
 
   useEffect(() => {
-    if (isHovered) return;
+    if (isHovered || isFocused) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isHovered, nextSlide]);
+  }, [isHovered, isFocused, nextSlide]);
 
   const handleTransitionEnd = () => {
     if (currentIndex >= LAST_REAL_INDEX + 1) {
@@ -88,20 +90,20 @@ export default function BannerCarousel() {
 
   // Funções de Gestos (Swipe)
   const onTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null); // Reseta o final do toque
+    setTouchEnd(null);
     setTouchStart(e.targetTouches[0].clientX);
-    setIsHovered(true); // Pausa o carrossel automático
+    setIsHovered(true);
   };
 
   const onTouchMove = (e: React.TouchEvent) =>
     setTouchEnd(e.targetTouches[0].clientX);
 
   const onTouchEnd = () => {
-    setIsHovered(false); // Retoma o carrossel
+    setIsHovered(false);
     if (!touchStart || !touchEnd) return;
     const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50; // Deslizou para a esquerda (próximo)
-    const isRightSwipe = distance < -50; // Deslizou para a direita (anterior)
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
 
     if (isLeftSwipe) nextSlide();
     if (isRightSwipe) prevSlide();
@@ -115,29 +117,34 @@ export default function BannerCarousel() {
   return (
     <section
       className="carousel-section"
+      aria-label="Destaques e promoções"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsFocused(false);
+        }
+      }}
     >
-      <video autoPlay loop muted playsInline className="menu-video-bg">
-        <source src="/video/menu-bg.mp4" type="video/mp4" />
-      </video>
-
       <div className="carousel-container group w-full relative z-10">
         {/* Escondemos as setas no telemóvel usando classes do Tailwind (hidden md:flex) */}
         <button
+          type="button"
           className="carousel-btn prev hidden md:flex"
           onClick={prevSlide}
-          aria-label="Anterior"
+          aria-label="Banner anterior"
         >
-          <ChevronLeft size={28} strokeWidth={3} />
+          <ChevronLeft size={28} strokeWidth={3} aria-hidden="true" />
         </button>
 
         <button
+          type="button"
           className="carousel-btn next hidden md:flex"
           onClick={nextSlide}
-          aria-label="Próximo"
+          aria-label="Próximo banner"
         >
-          <ChevronRight size={28} strokeWidth={3} />
+          <ChevronRight size={28} strokeWidth={3} aria-hidden="true" />
         </button>
 
         {/* Envolvendo a área de slides com os eventos de Touch para o telemóvel */}
@@ -152,7 +159,10 @@ export default function BannerCarousel() {
             onTransitionEnd={handleTransitionEnd}
             style={{
               transform: `translateX(${translateX}px)`,
-              transition: withTransition ? "transform 0.4s ease-out" : "none",
+              transition:
+                withTransition && slideWidthPx > 0
+                  ? "transform 0.4s ease-out"
+                  : "none",
             }}
           >
             {extendedBanners.map((banner, index) => (
@@ -160,13 +170,18 @@ export default function BannerCarousel() {
                 key={`${banner.id}-${banner.cloneKey ?? index}`}
                 ref={index === FIRST_REAL_INDEX ? firstSlideRef : undefined}
                 className="carousel-slide"
+                aria-hidden={Boolean(banner.cloneKey)}
               >
                 <div className="w-full rounded-2xl overflow-hidden shadow-xl bg-[#EA7611] flex items-center justify-center">
-                  <img
+                  <Image
                     src={banner.image}
                     alt={banner.alt}
+                    width={900}
+                    height={502}
+                    sizes="(max-width: 767px) 100vw, 33vw"
+                    loading="lazy"
                     className="carousel-banner-img"
-                    draggable="false"
+                    draggable={false}
                   />
                 </div>
               </div>
@@ -178,9 +193,11 @@ export default function BannerCarousel() {
           {banners.map((_, index) => (
             <button
               key={index}
+              type="button"
               onClick={() => goToSlide(index)}
               className={`carousel-dot ${realActiveIndex === index ? "active" : ""}`}
               aria-label={`Banner ${index + 1}`}
+              aria-current={realActiveIndex === index ? "true" : undefined}
             />
           ))}
         </div>

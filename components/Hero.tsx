@@ -1,20 +1,23 @@
 import React from "react";
+import Image from "next/image";
 import { siteData } from "../lib/data";
 import ScrollReveal from "./ScrollReveal";
+import BackgroundVideo from "./BackgroundVideo";
 
 export default function Hero() {
   return (
     <section className="hero">
       {/* Vídeo de Fundo em Loop */}
-      <video autoPlay muted loop playsInline className="hero-video-bg">
-        <source src="/video/hero-bg.mp4" type="video/mp4" />
-      </video>
+      <BackgroundVideo
+        src="/video/hero-bg.mp4"
+        poster="/video/hero-poster.webp"
+        className="hero-video-bg"
+      />
 
       <div className="hero-overlay"></div>
 
       <div className="hero-container">
         {/* COLUNA ESQUERDA (TEXTO) */}
-        {/* Removido o md:-ml-[5%] para manter o texto alinhado perfeitamente à grelha */}
         <div className="hero-content relative z-20 mt-10 md:mt-0 text-center md:text-left">
           <ScrollReveal animation="fade-right" delay={100}>
             <h1 className="hero-title">
@@ -47,12 +50,13 @@ export default function Hero() {
             delay={300}
             className="flex justify-center md:justify-end w-full"
           >
-            <img
-              src="/img/burguer-hero.png"
+            <Image
+              src="/img/burguer-hero.webp"
               alt="Hambúrguer One Stand"
-              /* 
-                
-              */
+              width={1200}
+              height={800}
+              priority
+              sizes="(max-width: 767px) 95vw, 55vw"
               className="hero-image w-[95%] max-w-[400px] mx-auto block md:mx-0 md:ml-auto md:w-[125%] md:max-w-[900px] md:-mr-[25%] md:-mt-[5%]"
             />
           </ScrollReveal>

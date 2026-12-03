@@ -17,12 +17,17 @@ export default function Header() {
       <div className="header-container">
         {/* Logo */}
         <div className="header-logo">
-          <Link href="/" onClick={closeMenu}>
+          <Link
+            href="/"
+            onClick={closeMenu}
+            aria-label="One Stand Hamburgueria - Página inicial"
+          >
             <Image
-              src="/img/logo.jpg"
+              src={siteData.company.logoUrl}
               alt="One Stand Logo"
               width={75}
               height={75}
+              priority
               className="rounded-full object-cover border-2 border-[#F5A623] shadow-md transition-transform duration-300 hover:scale-105"
             />
           </Link>
@@ -73,9 +78,12 @@ export default function Header() {
 
         {/* Botão Menu Hambúrguer (Apenas Mobile) */}
         <button
-          className="lg:hidden text-[#f5a623] p-2 focus:outline-none"
+          type="button"
+          className="lg:hidden text-[#f5a623] p-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd700]"
           onClick={toggleMenu}
-          aria-label="Abrir Menu"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation"
+          aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
         >
           {isMobileMenuOpen ? (
             <X size={36} strokeWidth={2.5} />
@@ -86,7 +94,11 @@ export default function Header() {
       </div>
 
       {/* PAINEL DO MENU MOBILE */}
-      <div className={`mobile-menu ${isMobileMenuOpen ? "open" : ""}`}>
+      <div
+        id="mobile-navigation"
+        aria-hidden={!isMobileMenuOpen}
+        className={`mobile-menu ${isMobileMenuOpen ? "open" : ""}`}
+      >
         <nav className="mobile-nav">
           <ul>
             <li>

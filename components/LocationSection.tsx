@@ -1,4 +1,5 @@
 import React from "react";
+import { siteData } from "../lib/data";
 import ScrollReveal from "./ScrollReveal";
 
 export default function LocationSection() {
@@ -18,32 +19,25 @@ export default function LocationSection() {
 
             <div className="location-details">
               <p className="mb-4">
-                {/* Reduzido de text-2xl para text-lg */}
                 <strong className="text-secondary text-lg block mb-1">
                   Endereço:
                 </strong>
-                R. Jequirituba, 1510 - Parque America, São Paulo - SP, 04822-000
+                {siteData.company.address}
               </p>
 
-              <div className="mt-6">
-                {/* Reduzido de text-2xl para text-lg */}
+              <div className="mt-4 md:mt-6">
                 <strong className="text-secondary text-lg block mb-2">
                   Horário de Funcionamento:
                 </strong>
                 <ul className="mt-2 space-y-1 list-none text-gray-100">
-                  <li>
-                    <strong>Segunda a Sexta:</strong> 17:00 – 23:30
-                  </li>
-                  <li>
-                    <strong>Sábado:</strong> 17:30 – 23:30
-                  </li>
-                  <li>
-                    <strong>Domingo:</strong> 17:00 – 23:25
-                  </li>
+                  {siteData.hours.map((item) => (
+                    <li key={item.day}>
+                      <strong>{item.day}:</strong> {item.time}
+                    </li>
+                  ))}
                 </ul>
-                {/* Reduzido de text-xl para text-base */}
                 <p className="mt-4 text-secondary font-bold text-base uppercase tracking-wide">
-                  Entrega: 18:00 – 23:30
+                  Entrega: {siteData.company.deliveryHours}
                 </p>
               </div>
             </div>
@@ -62,11 +56,7 @@ export default function LocationSection() {
               src="https://maps.google.com/maps?q=Rua%20Jequirituba,%201510%20-%20Parque%20America,%20Sao%20Paulo&t=&z=15&ie=UTF8&iwloc=&output=embed"
               width="100%"
               height="100%"
-              style={{
-                border: 0,
-                minHeight: "400px",
-                borderRadius: "8px",
-              }} /* Reduzido para 400px */
+              className="w-full h-full border-0 rounded-lg"
               allowFullScreen={false}
               loading="lazy"
             ></iframe>
